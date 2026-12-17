@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gráficos Animados</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Visualización de Datos Anonimizados</h1>
+
+    <div class="container">
+        <canvas id="miGrafico"></canvas>
+    </div>
+
+    <script>
+        // Ruta de tu archivo CSV dentro de la carpeta /datos
+        const rutaCSV = './datos/datos_anonimizados.csv';
+
+        Papa.parse(rutaCSV, {
+            download: true,
+            header: true,
+            dynamicTyping: true,
+            complete: function(results) {
+                const datos = results.data;
+                console.log("Datos cargados:", datos);
+
+                const etiquetas = datos.map(row => row[Object.keys(row)[0]]);
+                const valores = datos.map(row => row[Object.keys(row)[1]]);
+
+                crearGrafico(etiquetas, valores);
+            },
+            error: function(error) {
+                console.error("Error al leer el CSV:", error);
+                alert("No se pudo cargar el archivo CSV. Revisa la ruta.");
+            }
+        });
+
+        function crearGrafico(labels, data) {
+            const ctx = document.getElementById('miGrafico').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Datos de la Tabla',
+                        data: data,
+                        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeInOutQuart'
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+
+</body>
+</html>
